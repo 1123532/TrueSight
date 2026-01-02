@@ -1,7 +1,7 @@
-# DetectAI - Deepfake & Fake Profile Detection Suite
+# TrueSight - Deepfake & Fake Profile Detection Suite
 
 ## Overview
-DetectAI is an AI-powered security application that helps users identify deepfakes and analyze social media profiles for authenticity. It uses advanced AI (OpenAI GPT-4o) to analyze images for signs of AI generation and evaluate social media profile data for indicators of fake accounts.
+TrueSight is an AI-powered security application that helps users identify deepfakes and analyze social media profiles for authenticity. It uses advanced AI (OpenAI GPT-4o) to analyze images for signs of AI generation and evaluate social media profile data for indicators of fake accounts.
 
 ## Features
 - **Deepfake Detection**: Upload images to analyze if they're real or AI-generated

@@ -47,7 +47,7 @@ export function AppSidebar() {
             <Shield className="h-6 w-6 text-primary-foreground" />
           </div>
           <div className="flex flex-col">
-            <span className="text-lg font-semibold" data-testid="text-app-name">DetectAI</span>
+            <span className="text-lg font-semibold" data-testid="text-app-name">TrueSight</span>
             <span className="text-xs text-muted-foreground">Security Suite</span>
           </div>
         </Link>

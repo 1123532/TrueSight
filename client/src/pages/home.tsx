@@ -116,7 +116,7 @@ export default function Home() {
       <section className="py-16 px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-semibold mb-4">Why Choose DetectAI</h2>
+            <h2 className="text-2xl md:text-3xl font-semibold mb-4">Why Choose TrueSight</h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
               Industry-leading accuracy powered by the latest AI models.
             </p>
