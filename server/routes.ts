@@ -134,18 +134,13 @@ Key indicators to analyze:
       const profileSummary = `
 Platform: ${input.platform}
 Username: @${input.username}
-Followers: ${input.followerCount.toLocaleString()}
-Following: ${input.followingCount.toLocaleString()}
-Posts: ${input.postCount}
-Account Created: ${input.accountCreationDate || "Unknown"}
-Has Profile Picture: ${input.hasProfilePicture}
-Verified Account: ${input.isVerified}
-Average Likes/Post: ${input.averageLikesPerPost || "Unknown"}
-Average Comments/Post: ${input.averageCommentsPerPost || "Unknown"}
-Bio: ${input.bio || "No bio"}
-Post Frequency: ${input.postFrequency || "Unknown"}
-Sample Post Dates: ${input.samplePostDates?.join(", ") || "None provided"}
-Sample Comments: ${input.sampleComments?.join("; ") || "None provided"}
+${input.followerCount ? `Followers: ${input.followerCount.toLocaleString()}` : ""}
+${input.followingCount ? `Following: ${input.followingCount.toLocaleString()}` : ""}
+${input.postCount ? `Posts: ${input.postCount}` : ""}
+${input.accountCreationDate ? `Account Created: ${input.accountCreationDate}` : ""}
+${input.hasProfilePicture !== undefined ? `Has Profile Picture: ${input.hasProfilePicture}` : ""}
+${input.isVerified !== undefined ? `Verified Account: ${input.isVerified}` : ""}
+${input.bio ? `Bio: ${input.bio}` : ""}
 `;
 
       const response = await openai.chat.completions.create({
@@ -153,55 +148,44 @@ Sample Comments: ${input.sampleComments?.join("; ") || "None provided"}
         messages: [
           {
             role: "system",
-            content: `You are a social media fraud detection expert. Analyze profile data to determine if an account is likely real or fake.
-
-Respond ONLY with valid JSON in exactly this format:
-{
-  "overallRiskScore": number (0-100, higher = more likely fake),
-  "verdict": "likely_real" | "suspicious" | "likely_fake",
-  "analysis": {
-    "followerAnalysis": {
-      "score": number (0-100, risk score),
-      "ratio": number (followers/following ratio),
-      "findings": string[],
-      "riskLevel": "low" | "medium" | "high"
-    },
-    "postFrequencyAnalysis": {
-      "score": number (0-100, risk score),
-      "averagePostsPerWeek": number (if calculable),
-      "findings": string[],
-      "riskLevel": "low" | "medium" | "high"
-    },
-    "engagementAnalysis": {
-      "score": number (0-100, risk score),
-      "engagementRate": number (percentage if calculable),
-      "findings": string[],
-      "riskLevel": "low" | "medium" | "high"
-    },
-    "accountAgeAnalysis": {
-      "score": number (0-100, risk score),
-      "accountAgeDays": number (if calculable),
-      "findings": string[],
-      "riskLevel": "low" | "medium" | "high"
-    },
-    "usernameAnalysis": {
-      "score": number (0-100, risk score),
-      "findings": string[],
-      "riskLevel": "low" | "medium" | "high"
-    }
-  },
-  "recommendations": string[]
-}
-
-Red flags to check:
-- Suspicious follower/following ratios (too high or too low)
-- Random numbers in username, excessive underscores
-- Very new account with lots of followers
-- Low engagement rate (likes+comments vs followers)
-- Irregular posting patterns or bursts
-- Generic or copied bio text
-- No profile picture
-- Inconsistent activity patterns`
+            content: `You are a social media fraud detection expert. Analyze the provided social media profile information (Platform and Username) to determine if the account is likely real or fake. 
+            
+            Since you only have the username and platform, use your knowledge of common patterns for that platform and username style. If you are able to infer or have information about this profile, use it. Otherwise, perform a heuristic analysis based on the username structure and platform conventions.
+            
+            Respond ONLY with valid JSON in exactly this format:
+            {
+              "overallRiskScore": number (0-100, higher = more likely fake),
+              "verdict": "likely_real" | "suspicious" | "likely_fake",
+              "analysis": {
+                "followerAnalysis": {
+                  "score": number (0-100, risk score),
+                  "ratio": number (followers/following ratio, provide estimate if unknown),
+                  "findings": string[],
+                  "riskLevel": "low" | "medium" | "high"
+                },
+                "postFrequencyAnalysis": {
+                  "score": number (0-100, risk score),
+                  "findings": string[],
+                  "riskLevel": "low" | "medium" | "high"
+                },
+                "engagementAnalysis": {
+                  "score": number (0-100, risk score),
+                  "findings": string[],
+                  "riskLevel": "low" | "medium" | "high"
+                },
+                "accountAgeAnalysis": {
+                  "score": number (0-100, risk score),
+                  "findings": string[],
+                  "riskLevel": "low" | "medium" | "high"
+                },
+                "usernameAnalysis": {
+                  "score": number (0-100, risk score),
+                  "findings": string[],
+                  "riskLevel": "low" | "medium" | "high"
+                }
+              },
+              "recommendations": string[]
+            }`
           },
           {
             role: "user",
@@ -218,9 +202,9 @@ Red flags to check:
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         analysisResult = JSON.parse(jsonMatch ? jsonMatch[0] : content);
       } catch {
-        const followerRatio = input.followingCount > 0 
-          ? input.followerCount / input.followingCount 
-          : input.followerCount;
+        const followerRatio = (input.followingCount ?? 0) > 0 
+          ? (input.followerCount ?? 0) / (input.followingCount ?? 1)
+          : (input.followerCount ?? 0);
         
         analysisResult = {
           overallRiskScore: 50,
@@ -257,9 +241,9 @@ Red flags to check:
         };
       }
 
-      const followerRatio = input.followingCount > 0 
-        ? input.followerCount / input.followingCount 
-        : input.followerCount;
+      const followerRatio = (input.followingCount ?? 0) > 0 
+        ? (input.followerCount ?? 0) / (input.followingCount ?? 1)
+        : (input.followerCount ?? 0);
 
       const analysis: ProfileAnalysis = {
         id: randomUUID(),

@@ -51,18 +51,6 @@ import type { ProfileAnalysis, Platform } from "@shared/schema";
 const formSchema = z.object({
   platform: z.enum(["instagram", "facebook", "twitter"]),
   username: z.string().min(1, "Username is required"),
-  followerCount: z.coerce.number().min(0, "Must be a positive number"),
-  followingCount: z.coerce.number().min(0, "Must be a positive number"),
-  postCount: z.coerce.number().min(0, "Must be a positive number"),
-  accountCreationDate: z.string().optional(),
-  averageLikesPerPost: z.coerce.number().min(0).optional(),
-  averageCommentsPerPost: z.coerce.number().min(0).optional(),
-  bio: z.string().optional(),
-  hasProfilePicture: z.boolean(),
-  isVerified: z.boolean(),
-  postFrequency: z.string().optional(),
-  samplePostDates: z.string().optional(),
-  sampleComments: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -81,30 +69,13 @@ export default function ProfileAnalyzer() {
     defaultValues: {
       platform: "instagram",
       username: "",
-      followerCount: 0,
-      followingCount: 0,
-      postCount: 0,
-      accountCreationDate: "",
-      averageLikesPerPost: 0,
-      averageCommentsPerPost: 0,
-      bio: "",
-      hasProfilePicture: true,
-      isVerified: false,
-      postFrequency: "",
-      samplePostDates: "",
-      sampleComments: "",
     },
   });
 
   const analysisMutation = useMutation({
     mutationFn: async (data: FormValues) => {
-      const payload = {
-        ...data,
-        samplePostDates: data.samplePostDates?.split("\n").filter(Boolean) || [],
-        sampleComments: data.sampleComments?.split("\n").filter(Boolean) || [],
-      };
-      const response = await apiRequest("POST", "/api/analyze-profile", payload);
-      return response as ProfileAnalysis;
+      const response = await apiRequest("POST", "/api/analyze-profile", data);
+      return (await response.json()) as ProfileAnalysis;
     },
   });
 
@@ -217,190 +188,6 @@ export default function ProfileAnalyzer() {
                     </FormItem>
                   )}
                 />
-
-                <div className="grid grid-cols-3 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="followerCount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Followers</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} data-testid="input-followers" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="followingCount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Following</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} data-testid="input-following" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="postCount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Posts</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} data-testid="input-posts" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="accountCreationDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Account Created (approximate)</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} data-testid="input-created-date" />
-                      </FormControl>
-                      <FormDescription>When was the account created?</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="averageLikesPerPost"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Avg Likes/Post</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} data-testid="input-avg-likes" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="averageCommentsPerPost"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Avg Comments/Post</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} data-testid="input-avg-comments" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="bio"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bio</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} placeholder="Profile bio text..." rows={2} data-testid="input-bio" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="flex gap-6">
-                  <FormField
-                    control={form.control}
-                    name="hasProfilePicture"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center gap-2">
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-has-profile-pic"
-                          />
-                        </FormControl>
-                        <FormLabel className="!mt-0">Has Profile Picture</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="isVerified"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center gap-2">
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="switch-is-verified"
-                          />
-                        </FormControl>
-                        <FormLabel className="!mt-0">Verified Account</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <Accordion type="single" collapsible>
-                  <AccordionItem value="advanced">
-                    <AccordionTrigger>Advanced Options</AccordionTrigger>
-                    <AccordionContent className="space-y-4 pt-4">
-                      <FormField
-                        control={form.control}
-                        name="postFrequency"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Post Frequency</FormLabel>
-                            <FormControl>
-                              <Input {...field} placeholder="e.g., Daily, Weekly, Monthly" data-testid="input-post-frequency" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="samplePostDates"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Sample Post Dates</FormLabel>
-                            <FormControl>
-                              <Textarea {...field} placeholder="Enter dates (one per line)&#10;2024-01-15&#10;2024-01-10" rows={3} data-testid="input-sample-dates" />
-                            </FormControl>
-                            <FormDescription>Enter recent post dates to analyze patterns</FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="sampleComments"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Sample Comments</FormLabel>
-                            <FormControl>
-                              <Textarea {...field} placeholder="Enter sample comments (one per line)" rows={3} data-testid="input-sample-comments" />
-                            </FormControl>
-                            <FormDescription>Sample comments to analyze authenticity</FormDescription>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
 
                 <Button
                   type="submit"
