@@ -49,7 +49,7 @@ import { SiInstagram, SiFacebook, SiX } from "react-icons/si";
 import type { ProfileAnalysis, Platform } from "@shared/schema";
 
 const formSchema = z.object({
-  platform: z.enum(["instagram", "facebook", "twitter"]),
+  platform: z.enum(["instagram", "facebook"]),
   username: z.string().min(1, "Username is required"),
 });
 
@@ -58,7 +58,6 @@ type FormValues = z.infer<typeof formSchema>;
 const platforms = [
   { id: "instagram" as Platform, label: "Instagram", icon: SiInstagram },
   { id: "facebook" as Platform, label: "Facebook", icon: SiFacebook },
-  { id: "twitter" as Platform, label: "X (Twitter)", icon: SiX },
 ];
 
 export default function ProfileAnalyzer() {

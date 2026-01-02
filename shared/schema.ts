@@ -22,7 +22,7 @@ export const insertDeepfakeAnalysisSchema = deepfakeAnalysisSchema.omit({ id: tr
 export type InsertDeepfakeAnalysis = z.infer<typeof insertDeepfakeAnalysisSchema>;
 
 // Fake Profile Analysis Types
-export const platformSchema = z.enum(["instagram", "facebook", "twitter"]);
+export const platformSchema = z.enum(["instagram", "facebook"]);
 export type Platform = z.infer<typeof platformSchema>;
 
 export const profileInputSchema = z.object({
